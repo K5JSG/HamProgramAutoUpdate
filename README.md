@@ -13,6 +13,7 @@ DXPeditions Tracker, EchoLink,
 fldigi (one card that also covers flamp, flrig, flmsg and flwrap - whichever
 of them are installed), GridTracker, Ham Radio Deluxe, JS8Call
 (JS8Call-improved), Log4OM, N1MM Logger+,
+N1MM Mobile County Automation,
 N3FJP Software (one card that updates whichever of N3FJP's programs are
 installed - Amateur Contact Log and the contest and state QSO party logs),
 NetLogger, POTA Activation Tool,

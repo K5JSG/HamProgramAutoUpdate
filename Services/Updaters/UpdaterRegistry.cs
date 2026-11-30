@@ -27,6 +27,7 @@ public static class UpdaterRegistry
             new Log4omUpdater(),
             new N1mmUpdater(),
             new N1mmCountyDataToolUpdater(),
+            new N1mmMobileCountyAutomationUpdater(),
             new N3fjpUpdater(),
             new NetLoggerUpdater(),
             new PotaUpdater(),

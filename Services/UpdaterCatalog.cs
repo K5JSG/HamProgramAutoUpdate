@@ -90,6 +90,9 @@ public static class UpdaterCatalog
         new("n1mm_county_data", "N1MM County Data",
             @"N1MM County Data Updater\n1mm_county_data_updater.log"),
 
+        new("n1mm_mobile_county", "N1MM Mobile County Automation",
+            @"N1MM Mobile County Automation Updater\n1mm_mobile_county_updater.log"),
+
         new("n3fjp", "N3FJP Software",
             @"N3FJP Updater\n3fjp_updater.log"),
 

@@ -47,7 +47,10 @@ DefaultDirName={autopf}\{#MyAppPublisher}\{#MyAppShortName}
 ; every install/upgrade onto DefaultDirName; RemoveLegacyInstall in [Code]
 ; below deletes the old folder itself if one is found there.
 UsePreviousAppDir=no
-DefaultGroupName={#MyAppName}
+DefaultGroupName={#MyAppPublisher}\{#MyAppName}
+; Start menu items live in K5JSG\<program>. UsePreviousGroup=no or an upgrade
+; keeps reusing the old top-level folder (found 2026-11-30).
+UsePreviousGroup=no
 DisableProgramGroupPage=yes
 DisableDirPage=no
 AllowNoIcons=yes
@@ -124,6 +127,8 @@ Source: "..\publish\ChirpUpdaterBinary\captcha_coords.json"; DestDir: "{app}\Chi
 ; here; a native in-process C# port replaced it (Services/Updaters/Programs/
 ; Chirp/ChirpCloudflareAutomation.cs).
 Type: files; Name: "{app}\ChirpUpdaterBinary\Chirp Update Script.exe"
+; Old top-level Start menu folder, replaced by K5JSG\{#MyAppName}.
+Type: filesandordirs; Name: "{autoprograms}\{#MyAppName}"
 
 [Icons]
 ; The desktop shortcut must come BEFORE the Start menu ones. When it was
