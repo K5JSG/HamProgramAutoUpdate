@@ -24,7 +24,7 @@
     <Company>K5JSG</Company>
     <Product>Ham Program Auto Update</Product>
     <Description>Checks a fixed set of ham radio programs for updates and installs them silently.</Description>
-    <Copyright>Copyright © 2026 K5JSG - Jeremy Gaynor</Copyright>
+    <Copyright>Copyright © 2026 K5JSG</Copyright>
   </PropertyGroup>
 
   <!-- Publish profile: a single self-contained exe with no .NET runtime
