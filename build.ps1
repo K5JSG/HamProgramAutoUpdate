@@ -19,7 +19,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Version = "1.19.0",
+    [string]$Version = "1.19.1",
     [switch]$SkipInstaller
 )
 

@@ -18,9 +18,9 @@
          when WinForms is enabled. -->
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 
-    <Version>1.19.0</Version>
-    <FileVersion>1.19.0.0</FileVersion>
-    <AssemblyVersion>1.19.0.0</AssemblyVersion>
+    <Version>1.19.1</Version>
+    <FileVersion>1.19.1.0</FileVersion>
+    <AssemblyVersion>1.19.1.0</AssemblyVersion>
     <Authors>Jeremy S. Gaynor</Authors>
     <Company>K5JSG</Company>
     <Product>Ham Program Auto Update</Product>
@@ -36,6 +36,9 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- .NET 11: without this, WPF's native DirectWriteForwarder.dll fails to load from the
+         single file (BadImageFormatException) and the app never opens. -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <!-- Trimming is deliberately OFF: WPF is not trim-safe and silently
          breaks XAML resource lookups at runtime. -->
     <PublishTrimmed>false</PublishTrimmed>
