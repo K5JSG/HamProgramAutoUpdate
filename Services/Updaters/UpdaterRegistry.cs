@@ -36,7 +36,9 @@ public static class UpdaterRegistry
             new QslSubmissionsUpdater(),
             new RtSystemsUpdater(),
             new TqslUpdater(),
+            new VaraUpdater(),
             new VoiceKeyerUpdater(),
+            new WinlinkExpressUpdater(),
             new WsjtxUpdater(),
             new WsjtxImprovedUpdater(),
         }.ToDictionary(u => u.Key);

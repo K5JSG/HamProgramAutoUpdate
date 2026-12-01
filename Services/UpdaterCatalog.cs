@@ -119,8 +119,14 @@ public static class UpdaterCatalog
         new("tqsl", "TQSL",
             @"TQSL Updater\tqsl_updater.log"),
 
+        new("vara", "VARA",
+            @"VARA Updater\vara_updater.log"),
+
         new("voice_keyer", "Voice Keyer",
             @"Voice Keyer Updater\voice_keyer_updater.log"),
+
+        new("winlink", "Winlink Express",
+            @"Winlink Express Updater\winlink_updater.log"),
 
         new("wsjtx", "WSJT-X",
             @"WSJTX Update Script\wsjtx_updater.log"),

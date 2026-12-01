@@ -17,7 +17,8 @@ N1MM Mobile County Automation,
 N3FJP Software (one card that updates whichever of N3FJP's programs are
 installed - Amateur Contact Log and the contest and state QSO party logs),
 NetLogger, POTA Activation Tool,
-RT Systems, TQSL, Voice Keyer, WSJT-X and WSJT-X Improved.
+RT Systems, TQSL, VARA (one card for whichever of VARA Chat, FM, HF, SAT and
+Terminal are installed), Voice Keyer, Winlink Express, WSJT-X and WSJT-X Improved.
 
 Every program's card has a **Snooze** button: pick a date and time and that
 one program's updates are skipped until then, then resume on their own.

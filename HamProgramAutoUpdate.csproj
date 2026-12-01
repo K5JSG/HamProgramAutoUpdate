@@ -18,9 +18,9 @@
          when WinForms is enabled. -->
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 
-    <Version>1.20.0</Version>
-    <FileVersion>1.20.0.0</FileVersion>
-    <AssemblyVersion>1.20.0.0</AssemblyVersion>
+    <Version>1.21.0</Version>
+    <FileVersion>1.21.0.0</FileVersion>
+    <AssemblyVersion>1.21.0.0</AssemblyVersion>
     <Authors>Jeremy S. Gaynor</Authors>
     <Company>K5JSG</Company>
     <Product>Ham Program Auto Update</Product>
