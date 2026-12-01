@@ -458,7 +458,7 @@ public static class TaskSchedulerService
     <Enabled>true</Enabled>
     <Hidden>false</Hidden>
     <RunOnlyIfIdle>false</RunOnlyIfIdle>
-    <WakeToRun>false</WakeToRun>
+    <WakeToRun>true</WakeToRun>
     <ExecutionTimeLimit>PT5H</ExecutionTimeLimit>
     <Priority>7</Priority>
   </Settings>

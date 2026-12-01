@@ -140,7 +140,8 @@ auto-update run and the app starting at logon.
 The daily update run (the "Program Update Scripts" task) runs as the
 built-in SYSTEM account, so it happens at 3 AM whether or not anyone is
 signed in - for example, a PC left at the sign-in screen after a restart.
-If a PC was off or asleep at 3 AM, it catches up shortly after the next
+A PC that is asleep at 3 AM is woken for the run, and the run waits 30 seconds
+for the network before it starts. If a PC was off at 3 AM, it catches up shortly after the next
 sign-in, and the dashboard double-checks a few minutes after it starts.
 
 ---

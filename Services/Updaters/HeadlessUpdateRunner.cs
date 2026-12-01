@@ -125,6 +125,8 @@ public static class HeadlessUpdateRunner
         }
     }
 
+    private static readonly TimeSpan WakeSettleDelay = TimeSpan.FromSeconds(30);
+
     public static async Task<int> RunAllAsync(bool dryRun = false)
     {
         if (!dryRun && !TryClaimFullRun())
@@ -134,6 +136,10 @@ public static class HeadlessUpdateRunner
                 "(the missed-schedule catch-up and logon triggers likely both fired around this boot) - skipping.");
             return 0;
         }
+
+        // The task wakes the PC (WakeToRun) and the network is often not up in the
+        // first moments after a wake (TQSL timed out at 03:01 on 2026-12-01).
+        if (!dryRun) await Task.Delay(WakeSettleDelay);
 
         using var http = NewHttpClient();
         var anyFailed = false;
