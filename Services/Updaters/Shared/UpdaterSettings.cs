@@ -12,7 +12,7 @@ namespace HamProgramAutoUpdate.Services.Updaters.Shared;
 public sealed class UpdaterSettings
 {
     public string NetLoggerCallsign { get; set; } = "K5JSG";
-    public string NetLoggerEmail { get; set; } = "k5jsg@arrl.net";
+    public string NetLoggerEmail { get; set; } = "user@example.com";
 
     /// <summary>Folder containing L4ONG.exe for a portable Log4OM install
     /// (the one holding the "config" subfolder next to it) - only needed on

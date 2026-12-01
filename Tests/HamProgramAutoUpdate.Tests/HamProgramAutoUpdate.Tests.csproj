@@ -1,10 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Must match HamProgramAutoUpdate.csproj's TFM exactly (net8.0-windows,
-         not this template's default net10.0) - a WPF/WinForms project can
+    <!-- Must match HamProgramAutoUpdate.csproj's TFM exactly (net11.0-windows,
+         not this template default) - a WPF/WinForms project can
          only be referenced by a project targeting the same -windows TFM. -->
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>

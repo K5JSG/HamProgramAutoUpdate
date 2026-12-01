@@ -37,7 +37,7 @@ folder; upgrading moves them automatically, keeping any schedule changes).
 
 There is also a standalone `HamProgramAutoUpdate.exe` on the release page if you
 would rather not install anything: copy it to any writable folder and run it.
-No .NET runtime is needed either way.
+No .NET runtime is needed either way. The app is built on .NET 11, which needs a supported Windows: Windows 11 is supported, while Windows 10 22H2 is not on Microsoft's official list for .NET 11.
 
 Neither file is code-signed, so Windows SmartScreen will warn the first time.
 Choose **More info** then **Run anyway**.
@@ -147,7 +147,7 @@ sign-in, and the dashboard double-checks a few minutes after it starts.
 
 ## Building it yourself
 
-Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download) and,
+Requires the [.NET 11 SDK](https://dotnet.microsoft.com/download) and,
 for the installer, [Inno Setup](https://jrsoftware.org/isdl.php) 6 or newer.
 
 `build.ps1` and the `installer\` folder are tracked in this repository -
@@ -167,7 +167,7 @@ During development, run the exe directly rather than using `dotnet run` -
 
 ```powershell
 dotnet build
-Start-Process .\bin\Debug\net8.0-windows\HamProgramAutoUpdate.exe
+Start-Process .\bin\Debug\net11.0-windows\HamProgramAutoUpdate.exe
 ```
 
 A test project lives alongside the app at `Tests\HamProgramAutoUpdate.Tests`;
@@ -229,3 +229,5 @@ pattern adding. Two rules matter there:
 ## Licence
 
 GNU General Public License v3.0. See [LICENSE](LICENSE.txt).
+
+Copyright © 2026 Jeremy S. Gaynor, K5JSG. All rights reserved.

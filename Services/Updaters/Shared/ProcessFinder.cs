@@ -14,7 +14,7 @@ public static class ProcessFinder
     /// <summary>Processes currently running with this exact name (no ".exe").
     /// Empty on any failure, including an empty/unresolvable name -
     /// GetProcessesByName("") is not a reliable "match nothing" query on
-    /// .NET 8/Windows (observed matching something unrelated), so an
+    /// .NET 11/Windows (observed matching something unrelated), so an
     /// empty/whitespace name must never be passed through to it.</summary>
     public static Process[] FindByName(string? processName)
     {
