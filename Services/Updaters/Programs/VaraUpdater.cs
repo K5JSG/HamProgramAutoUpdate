@@ -14,11 +14,13 @@ public sealed class VaraUpdater : UpdaterBase
 
     public static readonly Product[] Products =
     {
-        new("VARA Chat", new[] { @"C:\VARA Chat\VARA Chat.exe", @"C:\VARA Chat\VARAChat.exe" }),
+        // Checked against the real installers (2026-12-01): Chat and Terminal install
+        // into the same C:\VARA folder as HF; FM and SAT have their own folders.
+        new("VARA Chat", new[] { @"C:\VARA\VARA Chat.exe" }),
         new("VARA FM", new[] { @"C:\VARA FM\VARAFM.exe", @"C:\VARA FM\VARA FM.exe" }),
         new("VARA HF", new[] { @"C:\VARA\VARA.exe", @"C:\VARA HF\VARA.exe" }),
-        new("VARA SAT", new[] { @"C:\VARA SAT\VARASAT.exe", @"C:\VARA SAT\VARA SAT.exe" }),
-        new("VARA Terminal", new[] { @"C:\VARA Terminal\VARA Terminal.exe", @"C:\VARA Terminal\VARATerminal.exe" }),
+        new("VARA SAT", new[] { @"C:\VARA SAT\VARASAT.exe" }),
+        new("VARA Terminal", new[] { @"C:\VARA\VARA Terminal.exe" }),
     };
 
     public VaraUpdater() : base("vara", "VARA", DetectVara)
