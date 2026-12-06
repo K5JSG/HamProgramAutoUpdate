@@ -1,4 +1,5 @@
 using System.Net.Http;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using HamProgramAutoUpdate.Services;
 using HamProgramAutoUpdate.Services.Updaters.Shared;
@@ -7,23 +8,22 @@ using AppInfo = HamProgramAutoUpdate.AppInfo;
 namespace HamProgramAutoUpdate.Services.Updaters.Programs;
 
 /// <summary>
-/// RealVNC Connect (the combined Server + Viewer MSI). realvnc.com sits behind
-/// Cloudflare, which refuses plain HTTP clients, so the download page is read
-/// with a hidden browser when a plain request fails. The MSI itself comes from
-/// downloads.realvnc.com, which is open, and the page names every file with its
-/// version (RealVNC-Connect-8.6.2-Windows-en.msi). Installed through msiexec.
+/// RealVNC Connect (the combined Server + Viewer MSI). realvnc.com refuses
+/// plain HTTP clients and some PCs' browsers too (seen: 403 on one laptop),
+/// so this never reads that site. The file host downloads.realvnc.com is open
+/// and always serves the newest build as ...-Latest-Windows-en.msi. A HEAD
+/// request gives that file's ETag; only when the ETag changes is the MSI
+/// downloaded, its ProductVersion read, and the pair remembered. That same
+/// download is the one installed when it is newer, through msiexec.
 /// </summary>
 public sealed class RealVncUpdater : UpdaterBase
 {
-    private const string PageUrl = "https://www.realvnc.com/en/connect/download/combined/";
-    private const string FileBase = "https://downloads.realvnc.com/download/file/realvnc-connect/";
+    private const string LatestUrl =
+        "https://downloads.realvnc.com/download/file/realvnc-connect/RealVNC-Connect-Latest-Windows-en.msi";
 
     // "RealVNC Connect 8.6.2" only: not the Viewer-only package or the admin templates.
     private static readonly Regex DisplayNameRegex =
         new(@"^RealVNC Connect \d", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-    private static readonly Regex MsiRegex =
-        new(@"RealVNC-Connect-(\d+\.\d+\.\d+)-Windows-en\.msi", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     public RealVncUpdater() : base("realvnc", "RealVNC Connect", DetectRealVnc)
     {
@@ -36,77 +36,109 @@ public sealed class RealVncUpdater : UpdaterBase
         return DetectedTarget.Found(entry.InstallLocation, entry.DisplayVersion);
     }
 
-    /// <summary>The highest combined-installer version named on the page, or null.</summary>
-    public static string? PickLatest(string html)
+    /// <summary>The ETag and version of the last "Latest" MSI that was opened.</summary>
+    public sealed record LatestInfo(string ETag, string Version)
     {
-        string? best = null;
-        foreach (Match m in MsiRegex.Matches(html))
+        public bool Matches(string etag) => !string.IsNullOrEmpty(etag) && etag == ETag && !string.IsNullOrEmpty(Version);
+
+        public static LatestInfo? Load(string path)
         {
-            var version = m.Groups[1].Value;
-            if (best is null || FileVersionHelper.IsNewer(version, best)) best = version;
+            try { return File.Exists(path) ? JsonSerializer.Deserialize<LatestInfo>(File.ReadAllText(path)) : null; }
+            catch (Exception) { return null; }
         }
-        return best;
+
+        public void Save(string path)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, JsonSerializer.Serialize(this));
+            }
+            catch (Exception) { /* only a cache; the next run just downloads again */ }
+        }
     }
+
+    private static string CachePath => Path.Combine(HistoryStore.StateDir, "realvnc_latest.json");
 
     public override async Task<UpdateResult> RunAsync(UpdaterContext ctx)
     {
         var target = DetectTarget();
         if (!target.IsInstalled) return SkipNotInstalled(ctx);
 
-        ctx.Log.Line($"Checking {PageUrl} for the latest version...");
-        string? latest;
+        ctx.Log.Line("Checking downloads.realvnc.com for the latest build...");
+        string etag;
         try
         {
-            latest = PickLatest(await GetPageAsync(ctx));
+            etag = await GetETagAsync(ctx);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            ctx.Log.Line($"RealVNC Connect Updater FAILED: could not reach the download page ({ex.Message})");
+            ctx.Log.Line($"RealVNC Connect Updater FAILED: could not reach the download site ({ex.Message})");
             return UpdateResult.Failed(ex.Message);
         }
 
-        if (latest is null)
-        {
-            ctx.Log.Line("RealVNC Connect Updater FAILED: no version found on the download page");
-            return UpdateResult.Failed("Version not found on download page");
-        }
-
-        var current = target.Version;
-        if (!ctx.Force && !FileVersionHelper.IsNewer(latest, current))
-        {
-            ctx.Log.Line($"Already up to date (installed {current ?? "unknown"}, latest {latest}).");
-            ctx.Log.Line("RealVNC Connect Updater completed successfully");
-            return UpdateResult.UpToDate();
-        }
-
-        ctx.Log.Line($"New version available: {latest} (installed: {current ?? "unknown"})");
-        if (ctx.DryRun)
-        {
-            ctx.Log.Line($"Dry run - would download and install {latest}.");
-            ctx.Log.Line("Update Check Finished (dry run).");
-            return UpdateResult.UpToDate("Dry run");
-        }
-
-        if (!AppInfo.IsElevated)
-        {
-            ctx.Log.Line("RealVNC Connect Updater FAILED: administrator privileges are required to install updates");
-            return UpdateResult.Failed("Not elevated");
-        }
-
         var tempDir = Path.Combine(AppPaths.TempDir, $"RealVncUpdate_{Guid.NewGuid():N}");
-        Directory.CreateDirectory(tempDir);
-        var fileName = $"RealVNC-Connect-{latest}-Windows-en.msi";
-        var msiPath = Path.Combine(tempDir, fileName);
-
+        var msiPath = Path.Combine(tempDir, "RealVNC-Connect-Latest-Windows-en.msi");
+        var haveMsi = false;
         try
         {
-            ctx.Log.Line($"Downloading {FileBase}{fileName} ...");
-            var (downloadOk, downloadError) = await HttpDownloader.DownloadToFileAsync(
-                ctx.Http, FileBase + fileName, msiPath, ctx.CancellationToken);
-            if (!downloadOk)
+            var cached = LatestInfo.Load(CachePath);
+            string latest;
+            if (cached is not null && cached.Matches(etag))
             {
-                ctx.Log.Line($"RealVNC Connect Updater FAILED: download failed ({downloadError})");
-                return UpdateResult.Failed(downloadError ?? "Download failed");
+                latest = cached.Version;
+            }
+            else
+            {
+                if (ctx.DryRun)
+                {
+                    ctx.Log.Line("A new build is published; its version is read after downloading it (dry run: not downloaded).");
+                    ctx.Log.Line("Update Check Finished (dry run).");
+                    return UpdateResult.UpToDate("Dry run");
+                }
+
+                Directory.CreateDirectory(tempDir);
+                var read = await DownloadAsync(ctx, msiPath);
+                if (read is not null) return read;
+                haveMsi = true;
+
+                var version = MsiProperties.Read(msiPath, "ProductVersion");
+                if (string.IsNullOrWhiteSpace(version))
+                {
+                    ctx.Log.Line("RealVNC Connect Updater FAILED: could not read the version from the downloaded installer");
+                    return UpdateResult.Failed("Version not readable");
+                }
+                latest = version;
+                new LatestInfo(etag, latest).Save(CachePath);
+            }
+
+            var current = target.Version;
+            if (!ctx.Force && !FileVersionHelper.IsNewer(latest, current))
+            {
+                ctx.Log.Line($"Already up to date (installed {current ?? "unknown"}, latest {latest}).");
+                ctx.Log.Line("RealVNC Connect Updater completed successfully");
+                return UpdateResult.UpToDate();
+            }
+
+            ctx.Log.Line($"New version available: {latest} (installed: {current ?? "unknown"})");
+            if (ctx.DryRun)
+            {
+                ctx.Log.Line($"Dry run - would download and install {latest}.");
+                ctx.Log.Line("Update Check Finished (dry run).");
+                return UpdateResult.UpToDate("Dry run");
+            }
+
+            if (!AppInfo.IsElevated)
+            {
+                ctx.Log.Line("RealVNC Connect Updater FAILED: administrator privileges are required to install updates");
+                return UpdateResult.Failed("Not elevated");
+            }
+
+            if (!haveMsi)
+            {
+                Directory.CreateDirectory(tempDir);
+                var failed = await DownloadAsync(ctx, msiPath);
+                if (failed is not null) return failed;
             }
 
             ctx.Log.Line("Installing silently via msiexec...");
@@ -124,20 +156,26 @@ public sealed class RealVncUpdater : UpdaterBase
         }
         finally
         {
-            try { Directory.Delete(tempDir, recursive: true); } catch (Exception) { }
+            try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true); } catch (Exception) { }
         }
     }
 
-    private static async Task<string> GetPageAsync(UpdaterContext ctx)
+    /// <summary>Downloads the Latest MSI; returns a failed result, or null on success.</summary>
+    private static async Task<UpdateResult?> DownloadAsync(UpdaterContext ctx, string msiPath)
     {
-        try
-        {
-            return await HttpDownloader.GetStringAsync(ctx.Http, PageUrl, ctx.CancellationToken);
-        }
-        catch (HttpRequestException)
-        {
-            // Cloudflare refuses plain HTTP clients here; a real browser is let in.
-            return await BrowserFetch.GetHtmlAsync(ctx, PageUrl);
-        }
+        ctx.Log.Line($"Downloading {LatestUrl} ...");
+        var (ok, error) = await HttpDownloader.DownloadToFileAsync(ctx.Http, LatestUrl, msiPath, ctx.CancellationToken);
+        if (ok) return null;
+        ctx.Log.Line($"RealVNC Connect Updater FAILED: download failed ({error})");
+        return UpdateResult.Failed(error ?? "Download failed");
+    }
+
+    private static async Task<string> GetETagAsync(UpdaterContext ctx)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, LatestUrl);
+        request.Headers.UserAgent.ParseAdd("HamProgramAutoUpdate");
+        using var response = await ctx.Http.SendAsync(request, ctx.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        return response.Headers.ETag?.Tag ?? response.Content.Headers.LastModified?.ToString("O") ?? "";
     }
 }

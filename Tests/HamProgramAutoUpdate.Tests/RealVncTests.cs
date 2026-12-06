@@ -6,35 +6,42 @@ namespace HamProgramAutoUpdate.Tests;
 
 public class RealVncTests
 {
-    private const string Page =
-        "<a href=\"https://downloads.realvnc.com/download/file/realvnc-connect-viewer/RealVNC-Connect-Viewer-8.6.2-Windows-en.msi\">v</a>" +
-        "<a href=\"https://downloads.realvnc.com/download/file/realvnc-connect/RealVNC-Connect-8.6.2-Windows.msi.zip\">z</a>" +
-        "<a href=\"https://downloads.realvnc.com/download/file/realvnc-connect/RealVNC-Connect-8.6.2-Windows-en.msi\">m</a>" +
-        "<a href=\"https://downloads.realvnc.com/download/file/realvnc-connect/RealVNC-Connect-Latest-Windows-en.msi\">l</a>";
-
     [Fact]
-    public void Picks_the_combined_installer_version_and_ignores_viewer_zip_and_latest_links()
+    public void Cache_matches_only_the_same_etag_with_a_version()
     {
-        Assert.Equal("8.6.2", RealVncUpdater.PickLatest(Page));
+        var info = new RealVncUpdater.LatestInfo("\"abc-4\"", "8.6.2.18");
+        Assert.True(info.Matches("\"abc-4\""));
+        Assert.False(info.Matches("\"def-4\""));
+        Assert.False(info.Matches(""));
+        Assert.False(new RealVncUpdater.LatestInfo("\"abc-4\"", "").Matches("\"abc-4\""));
     }
 
     [Fact]
-    public void Picks_the_highest_when_several_are_listed()
+    public void Cache_round_trips_through_a_file_and_a_bad_file_reads_as_none()
     {
-        var page = Page + "<a href=\"x/RealVNC-Connect-8.10.0-Windows-en.msi\">n</a>";
-        Assert.Equal("8.10.0", RealVncUpdater.PickLatest(page));
+        var path = Path.Combine(Path.GetTempPath(), $"realvnc_cache_{Guid.NewGuid():N}.json");
+        try
+        {
+            new RealVncUpdater.LatestInfo("\"e\"", "8.6.2.18").Save(path);
+            Assert.Equal(new RealVncUpdater.LatestInfo("\"e\"", "8.6.2.18"), RealVncUpdater.LatestInfo.Load(path));
+
+            File.WriteAllText(path, "not json");
+            Assert.Null(RealVncUpdater.LatestInfo.Load(path));
+        }
+        finally { File.Delete(path); }
     }
 
     [Fact]
-    public void No_installer_on_the_page_gives_null()
+    public void Missing_or_unreadable_msi_gives_null()
     {
-        Assert.Null(RealVncUpdater.PickLatest("<html>nothing</html>"));
+        Assert.Null(MsiProperties.Read(Path.Combine(Path.GetTempPath(), "no-such-file.msi"), "ProductVersion"));
     }
 
     [Fact]
-    public void Installed_build_number_does_not_count_as_older_than_the_page_version()
+    public void Four_part_msi_version_compares_against_the_installed_build()
     {
-        Assert.False(FileVersionHelper.IsNewer("8.6.2", "8.6.2.18"));
-        Assert.True(FileVersionHelper.IsNewer("8.6.3", "8.6.2.18"));
+        Assert.False(FileVersionHelper.IsNewer("8.6.2.18", "8.6.2.18"));
+        Assert.True(FileVersionHelper.IsNewer("8.6.3.1", "8.6.2.18"));
+        Assert.True(FileVersionHelper.IsNewer("8.6.2.18", "8.4.1.10"));
     }
 }
