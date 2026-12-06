@@ -55,6 +55,8 @@ public static class ChirpStateFolder
         var source = PickNewest(candidates.Where(c => !string.Equals(c, target, StringComparison.OrdinalIgnoreCase)));
         if (source is null) return;
 
+        try { Directory.CreateDirectory(target); } catch (Exception) { return; }
+
         foreach (var file in new[] { StateFile, CoordsFile })
         {
             var from = Path.Combine(source, file);

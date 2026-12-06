@@ -124,6 +124,15 @@ before 1.9.0 kept it per user in `%LOCALAPPDATA%\HamProgramAutoUpdate\`;
 the first start after upgrading moves it across automatically (the old
 files are left as a backup).
 
+The app is a single exe that unpacks itself into a temporary folder named after
+its build, so every release leaves an old copy behind (about 100 MB each, per
+Windows account). Each time the app starts, and before each nightly run, it
+deletes the old copies that are not the one running, are not in use by another
+running copy and are over a day old. It does nothing if it cannot tell what a
+running copy is using. CHIRP's saved state lives in
+`%ProgramData%\HamProgramAutoUpdate\Chirp\`, outside those folders, so it
+survives.
+
 ---
 
 ## Why it needs administrator

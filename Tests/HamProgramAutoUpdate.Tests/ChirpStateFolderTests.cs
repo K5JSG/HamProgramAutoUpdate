@@ -53,6 +53,19 @@ public sealed class ChirpStateFolderTests : IDisposable
     }
 
     [Fact]
+    public void Carry_over_creates_the_target_only_when_there_is_something_to_copy()
+    {
+        var old = MakeState("old", "next-20261204", DateTime.UtcNow);
+        var target = Path.Combine(_root, "new", "Chirp");
+
+        ChirpStateFolder.CarryOver(target, new[] { Path.Combine(_root, "nope") });
+        Assert.False(Directory.Exists(target));
+
+        ChirpStateFolder.CarryOver(target, new[] { old });
+        Assert.Equal("next-20261204", File.ReadAllText(Path.Combine(target, "last_installed_build.txt")));
+    }
+
+    [Fact]
     public void Carry_over_with_nothing_to_copy_does_nothing()
     {
         var target = Path.Combine(_root, "target");

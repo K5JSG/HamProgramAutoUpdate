@@ -73,6 +73,10 @@ public partial class App : Application
                         // DispatcherSynchronizationContext with nothing pumping it yet.
                         // Blocking on it with GetResult() would then deadlock the moment
                         // any continuation tried to marshal back to this same thread.
+                        // First, remove old unpacked copies of this app that nothing uses.
+                        // Done here too because the nightly task runs as SYSTEM, whose
+                        // leftovers no interactive run can reach.
+                        StaleFilesCleaner.RunBestEffort();
                         var exitCode = Task.Run(() => Services.Updaters.HeadlessUpdateRunner.RunAllAsync()).GetAwaiter().GetResult();
                         Shutdown(exitCode);
                         return;
@@ -133,6 +137,7 @@ public partial class App : Application
         // the app shuts down right after launching that installer, so this is
         // the first opportunity to clean it up).
         SelfUpdateService.CleanupOldDownloads();
+        _ = Task.Run(StaleFilesCleaner.RunBestEffort);
 
         Runner = new UpdaterRunner();
         Status = new StatusService(Runner);
