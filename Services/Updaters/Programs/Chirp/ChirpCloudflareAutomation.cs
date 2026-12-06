@@ -484,15 +484,18 @@ public static class ChirpCloudflareAutomation
     /// thread busy enough that a single Runtime.evaluate call times out on
     /// its own (observed directly during testing) - that means "still not
     /// ready," not a failure, so callers treat a null return as just another
-    /// not-yet-cleared check rather than aborting.</summary>
+    /// not-yet-cleared check rather than aborting. The same goes for the page
+    /// script throwing while the page is still loading or redirecting (seen
+    /// live: "Page JS evaluation failed: Uncaught" ended a run that was only
+    /// moments from the listing).</summary>
     private static async Task<string?> TryGetHtmlAsync(ChromeDevToolsClient cdp, CancellationToken ct)
     {
         try
         {
             return await cdp.EvaluateAsync<string>(
-                "(function(){ return document.documentElement.outerHTML; })()", ct) ?? "";
+                "(function(){ return document.documentElement ? document.documentElement.outerHTML : ''; })()", ct) ?? "";
         }
-        catch (TimeoutException)
+        catch (Exception ex) when (ex is TimeoutException or InvalidOperationException)
         {
             return null;
         }
