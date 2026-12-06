@@ -113,6 +113,9 @@ public static class UpdaterCatalog
         new("qsl_submissions", "QSL Card Submissions",
             @"QSL Card Submissions Updater\qsl_submissions_updater.log"),
 
+        new("realvnc", "RealVNC Connect",
+            @"RealVNC Connect Updater\realvnc_updater.log"),
+
         new("rt_systems", "RT Systems",
             @"RT Systems Update Script\rt_update_log.log"),
 

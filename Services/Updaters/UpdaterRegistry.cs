@@ -34,6 +34,7 @@ public static class UpdaterRegistry
             new PotaAwardUpdater(),
             new PotaOfflineMapsUpdater(),
             new QslSubmissionsUpdater(),
+            new RealVncUpdater(),
             new RtSystemsUpdater(),
             new TqslUpdater(),
             new VaraUpdater(),

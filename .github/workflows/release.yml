@@ -34,6 +34,42 @@ jobs:
           $version = $tag.TrimStart('V', 'v')
           "version=$version" >> $env:GITHUB_OUTPUT
 
+      # Release gate 1: the tag must name the version the project file says, so an old build cannot ship under a new tag.
+      - name: Check the tag matches the project version
+        shell: pwsh
+        run: |
+          $csproj = 'HamProgramAutoUpdate.csproj'
+          $m = [regex]::Match((Get-Content $csproj -Raw), '<Version>([^<]+)</Version>')
+          if (-not $m.Success) { throw "No <Version> found in $csproj." }
+          if ($m.Groups[1].Value -ne '${{ steps.version.outputs.version }}') {
+            throw "Tag ${{ github.ref_name }} does not match the version $($m.Groups[1].Value) in $csproj."
+          }
+
+      # Release gate 2: the text files the installer bundles must hold no personal or network details.
+      - name: Scan the bundled files for private details
+        shell: pwsh
+        run: |
+          $rules = [ordered]@{
+            'private IP address' = '(?<![\d.])(?:10\.(?:\d{1,3}\.){2}\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?![\d.])'
+            'email address'      = '(?i)\b(?!(?:abc|user|name|you|test|someone|me)@)[A-Z0-9._%+-]+@(?!users\.noreply\.github\.com|example\.(?:com|org|net))[A-Z0-9.-]+\.(?!dll\b|exe\b)[A-Z]{2,}\b'
+            'Windows user path'  = '(?i)[A-Z]:\\+Users\\+(?!user\b|you\b|x\b|me\b|Public\b|Default\b|<|\{|%|\$|\*)[\w.-]+'
+            'token or key'       = '\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b'
+          }
+          $iss = 'installer/HamProgramAutoUpdate.iss'
+          $bad = @()
+          foreach ($line in Select-String -Path $iss -Pattern '^Source:\s*"([^"]+)"') {
+            $path = Join-Path (Split-Path $iss) $line.Matches[0].Groups[1].Value
+            if ($path -notmatch '\.(ps1|md|json|txt|cmd|xml|config)$' -or -not (Test-Path $path)) { continue }
+            $n = 0
+            foreach ($text in Get-Content $path) {
+              $n++
+              foreach ($k in $rules.Keys) { if ($text -match $rules[$k]) { $bad += "${path}:$n [$k] $($Matches[0])" } }
+            }
+          }
+          if ($bad) { $bad | ForEach-Object { Write-Host $_ }; throw "Personal or network details found in files the installer bundles." }
+          Write-Host 'Bundled files are clean.'
+
+
       - name: Build exe and installer
         shell: pwsh
         run: .\build.ps1 -Version "${{ steps.version.outputs.version }}"
