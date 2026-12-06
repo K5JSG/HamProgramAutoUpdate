@@ -28,8 +28,7 @@ namespace HamProgramAutoUpdate.Services.Updaters.Programs;
 /// </summary>
 public sealed class ChirpUpdater : UpdaterBase
 {
-    private static string WorkingDir => Path.Combine(
-        AppDomain.CurrentDomain.BaseDirectory, "ChirpUpdaterBinary");
+    private static string WorkingDir => ChirpStateFolder.Current;
 
     public ChirpUpdater() : base("chirp", "CHIRP", TargetDetectors.FixedPaths(
         @"C:\Program Files (x86)\CHIRP\chirpwx.exe",
@@ -40,6 +39,7 @@ public sealed class ChirpUpdater : UpdaterBase
     public override async Task<UpdateResult> RunAsync(UpdaterContext ctx)
     {
         Directory.CreateDirectory(WorkingDir);
+        ChirpStateFolder.CarryOver(WorkingDir, ChirpStateFolder.OldCandidates());
         MigrateLegacyDocumentsFolder();
 
         var target = DetectTarget();

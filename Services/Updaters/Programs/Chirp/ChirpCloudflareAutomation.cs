@@ -119,7 +119,19 @@ public static class ChirpCloudflareAutomation
             ctx.Log.Line("Launching Chrome on a hidden desktop (nothing will be visible)...");
             chrome = HiddenDesktopAutomation.StartOnDesktop(chromePath, args, desktopName);
 
-            var port = await WaitForDevToolsPortAsync(profileDir, TimeSpan.FromSeconds(20), ct);
+            // A cold browser profile (the first run after an update) can take
+            // well over 20 s to start on a slow PC, so wait longer and, if it
+            // still has not written its port file, start it once more.
+            var port = await WaitForDevToolsPortAsync(profileDir, ChromeStartTimeout, ct);
+            if (port is null)
+            {
+                ctx.Log.Line("Chrome was slow to start - trying once more...");
+                try { if (chrome is { HasExited: false }) chrome.Kill(entireProcessTree: true); } catch (Exception) { }
+                chrome.Dispose();
+                try { File.Delete(portFile); } catch (Exception) { }
+                chrome = HiddenDesktopAutomation.StartOnDesktop(chromePath, args, desktopName);
+                port = await WaitForDevToolsPortAsync(profileDir, ChromeStartTimeout, ct);
+            }
             if (port is null)
                 return new Result(false, null, null, "Chrome never wrote its DevTools port file - it may not have started on the hidden desktop.");
 
@@ -205,6 +217,8 @@ public static class ChirpCloudflareAutomation
     }
 
     private const string ScratchProfilePrefix = "bg_profile_";
+
+    private static readonly TimeSpan ChromeStartTimeout = TimeSpan.FromSeconds(60);
 
     /// <summary>Deletes everything in the downloads folder except
     /// <paramref name="keep"/> (the installer this run is handing to

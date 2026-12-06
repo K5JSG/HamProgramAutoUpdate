@@ -371,9 +371,10 @@ end;
 
 // What the folder cleanup below leaves in place: the uninstaller
 // (unins000.exe/.dat/.msg), which the upgraded copy carries on using, and
-// ChirpUpdaterBinary\, where CHIRP's updater keeps this machine's browser
-// profile, learned captcha coordinates, downloads and last-installed build
-// (see ChirpUpdater.cs) - state that must survive upgrades.
+// ChirpUpdaterBinary\, the shipped captcha_coords.json default and the old
+// home of CHIRP's browser profile and last-installed build. Since 1.22.2 that
+// state lives in ProgramData\HamProgramAutoUpdate\Chirp and is carried over
+// from here once (see ChirpStateFolder.cs); kept so the carry-over has a source.
 function KeepOnUpgrade(const Name: String): Boolean;
 begin
   Result := (CompareText(Copy(Name, 1, 5), 'unins') = 0) or
