@@ -36,6 +36,7 @@ public static class UpdaterRegistry
             new QslSubmissionsUpdater(),
             new RealVncUpdater(),
             new RtSystemsUpdater(),
+            new StationIdTimerUpdater(),
             new TqslUpdater(),
             new VaraUpdater(),
             new VoiceKeyerUpdater(),

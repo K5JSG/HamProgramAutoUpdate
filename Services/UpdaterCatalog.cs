@@ -119,6 +119,9 @@ public static class UpdaterCatalog
         new("rt_systems", "RT Systems",
             @"RT Systems Update Script\rt_update_log.log"),
 
+        new("station_id_timer", "Station ID Timer",
+            @"Station ID Timer Updater\station_id_timer_updater.log"),
+
         new("tqsl", "TQSL",
             @"TQSL Updater\tqsl_updater.log"),
 
