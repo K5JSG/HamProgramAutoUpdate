@@ -18,6 +18,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // First thing: stop Windows deleting this copy's unpacked DLLs while
+        // the app runs (a missing one crashed the window on Server).
+        UnpackFolderGuard.HoldRunningCopy();
+
         // Before anything reads the history/settings/tokens: move this
         // user's pre-1.9.0 data into the shared folder the SYSTEM nightly
         // task uses. A no-op once done. See StateMigration.

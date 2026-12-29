@@ -131,7 +131,9 @@ deletes the old copies that are not the one running, are not in use by another
 running copy and are over a day old. It does nothing if it cannot tell what a
 running copy is using. CHIRP's saved state lives in
 `%ProgramData%\HamProgramAutoUpdate\Chirp\`, outside those folders, so it
-survives.
+survives. While it runs, the app also keeps every file in its own unpacked
+folder open so Windows' Storage Sense cannot delete the ones the app has not
+used yet, which would crash a long-running tray app the next time it needed one.
 
 ---
 
