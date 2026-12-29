@@ -56,9 +56,9 @@ public sealed class DxccChartsUpdater : UpdaterBase
         var target = DetectTarget();
         if (!target.IsInstalled) return SkipNotInstalled(ctx);
 
-        var token = PrivateGitHubRepo.LoadToken(OwnTokenFilePath, ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(QslSubmissionsUpdater.TokenFilePath, ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(HamRadioVSPESwitcherUpdater.TokenFilePath, ctx.Log);
+        var token = PrivateGitHubRepo.ResolveToken(ctx.Log, OwnTokenFilePath,
+            QslSubmissionsUpdater.TokenFilePath,
+            HamRadioVSPESwitcherUpdater.TokenFilePath);
         if (token is null)
         {
             ctx.Log.Line($"{ProductName} Updater FAILED: no GitHub token configured - put a read-only token for {Repository} in {OwnTokenFilePath}");

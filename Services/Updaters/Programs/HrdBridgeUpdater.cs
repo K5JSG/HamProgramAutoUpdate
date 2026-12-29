@@ -65,11 +65,11 @@ public sealed class HrdBridgeUpdater : UpdaterBase
         var target = DetectTarget();
         if (!target.IsInstalled) return SkipNotInstalled(ctx);
 
-        var token = PrivateGitHubRepo.LoadToken(OwnTokenFilePath, ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(PrivateGitHubRepo.TokenFilePath("claude_repo_hub_config.json"), ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(PrivateGitHubRepo.TokenFilePath("dxcc_charts_config.json"), ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(QslSubmissionsUpdater.TokenFilePath, ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(HamRadioVSPESwitcherUpdater.TokenFilePath, ctx.Log);
+        var token = PrivateGitHubRepo.ResolveToken(ctx.Log, OwnTokenFilePath,
+            PrivateGitHubRepo.TokenFilePath("claude_repo_hub_config.json"),
+            PrivateGitHubRepo.TokenFilePath("dxcc_charts_config.json"),
+            QslSubmissionsUpdater.TokenFilePath,
+            HamRadioVSPESwitcherUpdater.TokenFilePath);
         if (token is null)
         {
             ctx.Log.Line($"{ProductName} Updater FAILED: no GitHub token configured - put a read-only token for {Repository} in {OwnTokenFilePath}");

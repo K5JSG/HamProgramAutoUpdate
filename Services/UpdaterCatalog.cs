@@ -57,6 +57,12 @@ public static class UpdaterCatalog
         new("hrd_bridge", "HRD CAT Bridge",
             @"HRD CAT Bridge Updater\hrd_bridge_updater.log"),
 
+        new("filament_bridge", "3D Printer Bridge",
+            @"3D Printer Bridge Updater\filament_bridge_updater.log"),
+
+        new("filament_manager", "Filament RFID & Inventory Manager",
+            @"Filament Manager Updater\filament_manager_updater.log"),
+
         new("dxcc_charts", "DXCC Charts",
             @"DXCC Charts Updater\dxcc_charts_updater.log"),
 

@@ -60,10 +60,10 @@ public sealed class ClaudeRepoHubUpdater : UpdaterBase
         var target = DetectTarget();
         if (!target.IsInstalled) return SkipNotInstalled(ctx);
 
-        var token = PrivateGitHubRepo.LoadToken(OwnTokenFilePath, ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(PrivateGitHubRepo.TokenFilePath("dxcc_charts_config.json"), ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(QslSubmissionsUpdater.TokenFilePath, ctx.Log)
-                    ?? PrivateGitHubRepo.LoadToken(HamRadioVSPESwitcherUpdater.TokenFilePath, ctx.Log);
+        var token = PrivateGitHubRepo.ResolveToken(ctx.Log, OwnTokenFilePath,
+            PrivateGitHubRepo.TokenFilePath("dxcc_charts_config.json"),
+            QslSubmissionsUpdater.TokenFilePath,
+            HamRadioVSPESwitcherUpdater.TokenFilePath);
         if (token is null)
         {
             ctx.Log.Line($"{ProductName} Updater FAILED: no GitHub token configured - put a read-only token for {Repository} in {OwnTokenFilePath}");
@@ -174,7 +174,7 @@ public sealed class ClaudeRepoHubUpdater : UpdaterBase
     /// elevated copy of this app hands the start to Explorer, which runs it as
     /// the normal user. Failure is logged and not fatal: it starts again at
     /// next logon if "Start with Windows" is ticked.</summary>
-    private static void RestartTray(UpdaterContext ctx, string exePath)
+    internal static void RestartTray(UpdaterContext ctx, string exePath)
     {
         try
         {

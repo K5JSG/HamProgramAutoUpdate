@@ -18,6 +18,40 @@ public static class PrivateGitHubRepo
 {
     public static string TokenFilePath(string fileName) => Path.Combine(HistoryStore.StateDir, fileName);
 
+    /// <summary>File name of the shared token: one read-only fine-grained
+    /// token that covers every private repo, saved once per PC (Save HAU token
+    /// tool, card key "github_readonly"). Every private card tries it first,
+    /// so a new private card needs no token of its own.</summary>
+    public const string SharedTokenFileName = "github_readonly_config.json";
+
+    /// <summary>The token a private card should use, or null if none is saved:
+    /// the shared token first, then the card's own file, then the other cards'
+    /// files it has always borrowed from. Old per-repo tokens keep working until
+    /// they are deleted. A PC with no shared file (a friend's PC with a token
+    /// for one repo only) behaves as before.</summary>
+    public static string? ResolveToken(UpdaterLog log, string ownFilePath, params string[] fallbackFilePaths) =>
+        ResolveToken(TokenFilePath(SharedTokenFileName), log, ownFilePath, fallbackFilePaths);
+
+    /// <summary>Same, with the shared token's file path given (for tests).</summary>
+    public static string? ResolveToken(string sharedFilePath, UpdaterLog log, string ownFilePath, params string[] fallbackFilePaths)
+    {
+        var shared = LoadToken(sharedFilePath, log);
+        if (shared is not null)
+        {
+            log.Line("Using the shared read-only GitHub token.");
+            return shared;
+        }
+
+        var token = LoadToken(ownFilePath, log);
+        if (token is not null) return token;
+
+        foreach (var path in fallbackFilePaths)
+        {
+            if (LoadToken(path, log) is { } found) return found;
+        }
+        return null;
+    }
+
     /// <summary>The token from <paramref name="filePath"/>, or null if the
     /// file is missing/empty/unreadable (logged).</summary>
     public static string? LoadToken(string filePath, UpdaterLog log)

@@ -18,6 +18,8 @@ public static class UpdaterRegistry
             new DxccChartsUpdater(),
             new DXPeditionsUpdater(),
             new EchoLinkUpdater(),
+            new FilamentBridgeUpdater(),
+            new FilamentManagerUpdater(),
             new FldigiUpdater(),
             new GridTrackerUpdater(),
             new HamRadioVSPESwitcherUpdater(),

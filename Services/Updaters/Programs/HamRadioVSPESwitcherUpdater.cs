@@ -191,7 +191,7 @@ public sealed class HamRadioVSPESwitcherUpdater : UpdaterBase
     /// both repos needs only this one file. See PrivateGitHubRepo.</summary>
     internal static string TokenFilePath => PrivateGitHubRepo.TokenFilePath("vspe_switcher_config.json");
 
-    private static string? LoadToken(UpdaterLog log) => PrivateGitHubRepo.LoadToken(TokenFilePath, log);
+    private static string? LoadToken(UpdaterLog log) => PrivateGitHubRepo.ResolveToken(log, TokenFilePath);
 
     private static void AddGitHubHeaders(HttpRequestMessage request, string token, string accept) =>
         PrivateGitHubRepo.AddHeaders(request, token, accept);
