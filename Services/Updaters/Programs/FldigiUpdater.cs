@@ -294,15 +294,38 @@ public sealed class FldigiUpdater : UpdaterBase
             return (null, null);
         }
 
-        var regex = new Regex($@"href=""(?<file>{Regex.Escape(c.Name)}-(?<ver>\d+(?:\.\d+)+)_setup\.exe)""", RegexOptions.IgnoreCase);
+        return PickSetupFile(html, c.Name, Environment.Is64BitOperatingSystem);
+    }
+
+    /// <summary>Newest "&lt;name&gt;-&lt;ver&gt;_setup.exe" link on the page. flrig
+    /// 2.1.00 split its installer into "_setup_32.exe" and "_setup_64.exe", so
+    /// those are accepted too. For one version a plain "_setup.exe" wins, then
+    /// the file that matches this Windows (64-bit first), then the other.</summary>
+    public static (string? version, string? fileName) PickSetupFile(string html, string name, bool is64BitOs)
+    {
+        var regex = new Regex(
+            $@"href=""(?<file>{Regex.Escape(name)}-(?<ver>\d+(?:\.\d+)+)_setup(?<bits>_32|_64)?\.exe)""",
+            RegexOptions.IgnoreCase);
+
         string? bestVersion = null, bestFile = null;
+        var bestRank = int.MaxValue;
         foreach (Match m in regex.Matches(html))
         {
             var ver = m.Groups["ver"].Value;
-            if (bestVersion is null || FileVersionHelper.IsNewer(ver, bestVersion))
+            var rank = m.Groups["bits"].Value switch
+            {
+                "" => 0,
+                "_64" => is64BitOs ? 1 : 3,
+                _ => is64BitOs ? 2 : 1,
+            };
+
+            if (bestVersion is null
+                || FileVersionHelper.IsNewer(ver, bestVersion)
+                || (!FileVersionHelper.IsNewer(bestVersion, ver) && rank < bestRank))
             {
                 bestVersion = ver;
                 bestFile = m.Groups["file"].Value;
+                bestRank = rank;
             }
         }
         return (bestVersion, bestFile);
